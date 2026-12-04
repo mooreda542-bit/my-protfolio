@@ -16,6 +16,38 @@ export const INITIAL_DATA: PortfolioData = {
   },
   projects: [
     {
+      id: 'oceanique',
+      name: 'OCEANIQUE',
+      category: 'Restaurant Web Application',
+      description: 'A coastal fine-dining seafood restaurant web application featuring bilingual Arabic and English support, a curated interactive signature menu, dish detail and search modals, and a table reservation flow.',
+      technologies: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'Lucide Icons'],
+      image: 'https://raw.githubusercontent.com/mooreda542-bit/OCEANIQUE/main/public/images/hero-seafood-cloche.jpg',
+      screenshots: [
+        'https://raw.githubusercontent.com/mooreda542-bit/OCEANIQUE/main/public/images/hero-seafood-cloche.jpg',
+        'https://raw.githubusercontent.com/mooreda542-bit/OCEANIQUE/main/public/images/story-interior.jpg',
+        'https://raw.githubusercontent.com/mooreda542-bit/OCEANIQUE/main/public/images/menu-lobster.jpg',
+        'https://raw.githubusercontent.com/mooreda542-bit/OCEANIQUE/main/public/images/tasting-dish.jpg',
+      ],
+      liveUrl: '',
+      githubUrl: 'https://github.com/mooreda542-bit/OCEANIQUE',
+      featured: true,
+    },
+    {
+      id: 'care-mate',
+      name: 'CareMate',
+      category: 'Healthcare Web Application',
+      description: 'A bilingual medication organizer designed to help users manage medications and reminders through an accessible Arabic and English interface.',
+      technologies: ['React', 'JavaScript', 'Tailwind CSS', 'Vite', 'Node.js', 'Express'],
+      image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=1200&q=80',
+      screenshots: [
+        'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=80',
+      ],
+      liveUrl: '',
+      githubUrl: 'https://github.com/mooreda542-bit/care-mate',
+      featured: true,
+    },
+    {
       id: 'mazag-coffee',
       name: 'Mazag Coffee',
       category: 'E-Commerce Website',

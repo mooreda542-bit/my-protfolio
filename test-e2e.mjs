@@ -45,6 +45,8 @@ assert(defaultDataFile.includes('01018274271'), 'Phone number 01018274271 specif
 assert(defaultDataFile.includes('mooreda542@gmail.com'), 'Email mooreda542@gmail.com specified');
 assert(defaultDataFile.includes('Mazag Coffee'), 'Initial project: Mazag Coffee present');
 assert(defaultDataFile.includes('Smart Home Energy Saving System'), 'Initial project: Smart Home Energy Saving System present');
+assert(defaultDataFile.includes('CareMate'), 'Initial project: CareMate present');
+assert(defaultDataFile.includes('OCEANIQUE'), 'Initial project: OCEANIQUE present');
 assert(defaultDataFile.includes('Arduino'), 'Graduation project includes Arduino');
 
 // 4. Check All 12 Required Skills
@@ -333,6 +335,81 @@ try {
 }
 assert(saveErrorCaught, 'Failed cloud save throws error');
 assert(mockLocalStorageValue === 'initial_safe_state', 'Failed cloud save preserves safe localStorage without corruption');
+
+// 10b. Project Hydration & Merging Verification (CareMate & Deletion Preservation)
+console.log('\n--- 10b. Project Hydration & Merging Verification ---');
+
+function testMergeProjectsWithDefaults(existingProjects, deletedIds = new Set(), initialProjects) {
+  const existingIds = new Set();
+  const validExisting = [];
+
+  for (const proj of existingProjects) {
+    if (proj && typeof proj.id === 'string' && proj.id.trim()) {
+      const id = proj.id.trim();
+      if (!existingIds.has(id)) {
+        existingIds.add(id);
+        validExisting.push(proj);
+      }
+    }
+  }
+
+  const missingDefaults = initialProjects.filter(
+    (defaultProj) => !existingIds.has(defaultProj.id) && !deletedIds.has(defaultProj.id)
+  );
+
+  return [...validExisting, ...missingDefaults];
+}
+
+const mockInitialDefaults = [
+  { id: 'care-mate', name: 'CareMate', category: 'Healthcare' },
+  { id: 'mazag-coffee', name: 'Mazag Coffee', category: 'E-Commerce' },
+  { id: 'smart-home-energy', name: 'Smart Home Energy Saving System', category: 'Graduation' },
+];
+
+// Test 1: Old localStorage containing only Mazag Coffee and Smart Home
+const oldLocalStorage = [
+  { id: 'mazag-coffee', name: 'Mazag Coffee', category: 'E-Commerce' },
+  { id: 'smart-home-energy', name: 'Smart Home Energy Saving System', category: 'Graduation' },
+];
+const hydrated1 = testMergeProjectsWithDefaults(oldLocalStorage, new Set(), mockInitialDefaults);
+assert(hydrated1.some(p => p.id === 'care-mate'), 'Hydration: CareMate is added to old localStorage');
+assert(hydrated1.length === 3, 'Hydration: Result contains all 3 projects');
+
+// Test 2: CareMate already present - zero duplicates
+const hydrated2 = testMergeProjectsWithDefaults(hydrated1, new Set(), mockInitialDefaults);
+const careMateCount = hydrated2.filter(p => p.id === 'care-mate').length;
+assert(careMateCount === 1, 'Hydration: CareMate is added without duplicates');
+assert(hydrated2.length === 3, 'Hydration: Length remains 3 without duplicates');
+
+// Test 3: Existing project edits are preserved
+const editedLocalStorage = [
+  { id: 'mazag-coffee', name: 'Mazag Custom Roast Special Edition', category: 'E-Commerce', customField: 123 },
+  { id: 'smart-home-energy', name: 'Smart Home IoT V2', category: 'Graduation' },
+];
+const hydrated3 = testMergeProjectsWithDefaults(editedLocalStorage, new Set(), mockInitialDefaults);
+const mazagEdited = hydrated3.find(p => p.id === 'mazag-coffee');
+assert(mazagEdited.name === 'Mazag Custom Roast Special Edition', 'Hydration: User edits to project name are preserved');
+assert(mazagEdited.customField === 123, 'Hydration: Custom user properties are preserved');
+
+// Test 4: Cloud projects and default projects handled correctly
+const cloudProjects = [
+  { id: 'custom-cloud-project-uuid', name: 'Custom Cloud Client App' },
+  { id: 'mazag-coffee', name: 'Mazag Coffee Online' },
+];
+const hydrated4 = testMergeProjectsWithDefaults(cloudProjects, new Set(), mockInitialDefaults);
+assert(hydrated4.some(p => p.id === 'custom-cloud-project-uuid'), 'Hydration: Cloud custom projects are preserved');
+assert(hydrated4.some(p => p.id === 'care-mate'), 'Hydration: Missing default CareMate is merged with cloud projects');
+assert(hydrated4.length === 4, 'Hydration: Cloud projects + missing defaults merged properly');
+
+// Test 5: Existing project deletion not unintentionally reversed (resurrected)
+const deletedIds = new Set(['care-mate', 'mazag-coffee']);
+const remainingAfterDelete = [
+  { id: 'smart-home-energy', name: 'Smart Home Energy Saving System' },
+];
+const hydrated5 = testMergeProjectsWithDefaults(remainingAfterDelete, deletedIds, mockInitialDefaults);
+assert(!hydrated5.some(p => p.id === 'care-mate'), 'Hydration: Intentionally deleted CareMate is NOT resurrected');
+assert(!hydrated5.some(p => p.id === 'mazag-coffee'), 'Hydration: Intentionally deleted Mazag Coffee is NOT resurrected');
+assert(hydrated5.length === 1 && hydrated5[0].id === 'smart-home-energy', 'Hydration: Only non-deleted projects remain');
 
 // 11. Production Polish & Optimization Verifications (Phase 6)
 console.log('\n--- 11. Checking Phase 6 Production Polish & Optimization ---');

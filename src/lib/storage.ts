@@ -3,6 +3,7 @@ import { INITIAL_DATA } from './defaultData';
 import { getSupabase, getSupabaseCredentials } from './supabase';
 
 export const STORAGE_KEY = 'mohamed_reda_portfolio_data_v1';
+export const DELETED_PROJECTS_KEY = 'mohamed_reda_deleted_projects_v1';
 
 // Validate standard RFC 4122 UUID
 export const isUUID = (id: string): boolean => {
@@ -19,6 +20,84 @@ export const generateUUID = (): string => {
     const v = c === 'x' ? r : (r & 0x3) | 0x8;
     return v.toString(16);
   });
+};
+
+// Retrieve the set of intentionally deleted project IDs from localStorage
+export const getDeletedProjectIds = (): Set<string> => {
+  try {
+    const raw = typeof window !== 'undefined' ? localStorage.getItem(DELETED_PROJECTS_KEY) : null;
+    if (!raw) return new Set<string>();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? new Set<string>(parsed) : new Set<string>();
+  } catch {
+    return new Set<string>();
+  }
+};
+
+// Record an intentional project deletion so it won't be resurrected
+export const markProjectAsDeleted = (id: string): void => {
+  try {
+    if (typeof window === 'undefined' || !id) return;
+    const deleted = getDeletedProjectIds();
+    deleted.add(id);
+    localStorage.setItem(DELETED_PROJECTS_KEY, JSON.stringify(Array.from(deleted)));
+  } catch (e) {
+    console.error('Failed to mark project as deleted:', e);
+  }
+};
+
+// Remove from deleted tracking if re-added
+export const unmarkProjectAsDeleted = (id: string): void => {
+  try {
+    if (typeof window === 'undefined' || !id) return;
+    const deleted = getDeletedProjectIds();
+    if (deleted.has(id)) {
+      deleted.delete(id);
+      localStorage.setItem(DELETED_PROJECTS_KEY, JSON.stringify(Array.from(deleted)));
+    }
+  } catch (e) {}
+};
+
+// Reset deletion tracking (called on resetToDefaults)
+export const clearDeletedProjects = (): void => {
+  try {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem(DELETED_PROJECTS_KEY);
+    }
+  } catch (e) {}
+};
+
+/**
+ * Merges existing projects (from localStorage or Supabase) with default projects.
+ * Rules:
+ * 1. Existing projects are preserved as-is (user edits, order, custom properties).
+ * 2. Defaults from INITIAL_DATA not present in existing projects are appended.
+ * 3. Any project intentionally deleted by the user is NEVER resurrected.
+ * 4. Duplicates by ID are strictly prevented.
+ */
+export const mergeProjectsWithDefaults = (
+  existingProjects: Project[] = [],
+  deletedIds: Set<string> = getDeletedProjectIds()
+): Project[] => {
+  const existingIds = new Set<string>();
+  const validExisting: Project[] = [];
+
+  for (const proj of existingProjects) {
+    if (proj && typeof proj.id === 'string' && proj.id.trim()) {
+      const id = proj.id.trim();
+      if (!existingIds.has(id)) {
+        existingIds.add(id);
+        validExisting.push(proj);
+      }
+    }
+  }
+
+  // Find defaults that are neither present in existing projects nor intentionally deleted
+  const missingDefaults = INITIAL_DATA.projects.filter(
+    (defaultProj) => !existingIds.has(defaultProj.id) && !deletedIds.has(defaultProj.id)
+  );
+
+  return [...validExisting, ...missingDefaults];
 };
 
 // Explicit Cloud Deletion: Project
@@ -72,6 +151,7 @@ export const deleteSkillFromCloud = async (id: string): Promise<boolean> => {
 export const loadPortfolioData = async (): Promise<{ data: PortfolioData; source: 'supabase' | 'local' }> => {
   const { isValid } = getSupabaseCredentials();
   const supabase = getSupabase();
+  const deletedIds = getDeletedProjectIds();
 
   if (isValid && supabase) {
     try {
@@ -129,14 +209,22 @@ export const loadPortfolioData = async (): Promise<{ data: PortfolioData; source
           description: row.description,
         }));
 
+        // Merge cloud projects with defaults (preserves cloud edits and includes missing non-deleted defaults)
+        const mergedProjects = mergeProjectsWithDefaults(loadedProjects, deletedIds);
+
         const cloudData: PortfolioData = {
           profile: loadedProfile,
-          projects: loadedProjects.length > 0 ? loadedProjects : INITIAL_DATA.projects,
+          projects: mergedProjects.length > 0 ? mergedProjects : INITIAL_DATA.projects,
           skills: loadedSkills.length > 0 ? loadedSkills : INITIAL_DATA.skills,
         };
 
         // Cache in localStorage for offline availability
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));
+        } catch (e) {
+          console.error('Failed saving to localStorage in cloud mode', e);
+        }
+
         return { data: cloudData, source: 'supabase' };
       }
     } catch (err) {
@@ -144,19 +232,36 @@ export const loadPortfolioData = async (): Promise<{ data: PortfolioData; source
     }
   }
 
-  // Fallback to localStorage
+  // Fallback to localStorage (check both current key and legacy v2 key)
   try {
-    const local = localStorage.getItem(STORAGE_KEY);
+    const local = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mohamed_reda_portfolio_data_v2');
     if (local) {
       const parsed = JSON.parse(local);
-      return { data: parsed, source: 'local' };
+      const mergedProjects = mergeProjectsWithDefaults(parsed.projects || [], deletedIds);
+      const mergedData: PortfolioData = {
+        profile: { ...INITIAL_DATA.profile, ...(parsed.profile || {}) },
+        projects: mergedProjects,
+        skills: parsed.skills && parsed.skills.length > 0 ? parsed.skills : INITIAL_DATA.skills,
+      };
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedData));
+      } catch (e) {
+        console.error('Failed updating merged data in localStorage', e);
+      }
+
+      return { data: mergedData, source: 'local' };
     }
   } catch (e) {
     console.error('Error reading localStorage', e);
   }
 
   // Initial state save
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DATA));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_DATA));
+  } catch (e) {
+    console.error('Failed saving initial data to localStorage', e);
+  }
   return { data: INITIAL_DATA, source: 'local' };
 };
 

@@ -8,7 +8,10 @@ import {
   deleteProjectFromCloud, 
   deleteSkillFromCloud, 
   isUUID, 
-  STORAGE_KEY 
+  STORAGE_KEY,
+  markProjectAsDeleted,
+  unmarkProjectAsDeleted,
+  clearDeletedProjects
 } from '../lib/storage';
 import { getSupabase, getSupabaseCredentials, ADMIN_EMAIL } from '../lib/supabase';
 
@@ -140,6 +143,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
     assertAdminAuthorized();
     const newId = generateUUID();
     const newProject: Project = { ...project, id: newId };
+    unmarkProjectAsDeleted(newId);
     const newData: PortfolioData = {
       ...data,
       projects: [newProject, ...data.projects],
@@ -160,6 +164,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
 
   const deleteProject = async (id: string) => {
     assertAdminAuthorized();
+    markProjectAsDeleted(id);
     const supabase = getSupabase();
     // Explicit cloud deletion: only for records with remote UUID when Supabase is active
     if (supabase && isUUID(id)) {
@@ -216,6 +221,7 @@ export const PortfolioProvider: React.FC<{ children: ReactNode }> = ({ children 
 
   const resetToDefaults = async () => {
     assertAdminAuthorized();
+    clearDeletedProjects();
     // Safe reset: reset ONLY local state and localStorage cache.
     // Never trigger destructive cloud synchronization or bulk deletions in Supabase.
     try {
