@@ -29,7 +29,7 @@ assert(existsSync(resolve('dist/assets/projects/turkish_coffee.jpg')), 'dist/ass
 console.log('\n--- 2. Checking HTML & SEO Metadata ---');
 const htmlContent = readFileSync(resolve('dist/index.html'), 'utf-8');
 assert(htmlContent.includes('Mohamed Reda'), 'HTML contains "Mohamed Reda"');
-assert(htmlContent.includes('Front-End Developer'), 'HTML contains "Front-End Developer"');
+assert(htmlContent.includes('Full-Stack Developer'), 'HTML contains "Full-Stack Developer"');
 assert(htmlContent.includes('Zagazig'), 'HTML contains "Zagazig" location');
 assert(htmlContent.includes('og:title'), 'HTML contains Open Graph title');
 assert(htmlContent.includes('Space+Grotesk'), 'HTML links Google Fonts Space Grotesk');
@@ -39,7 +39,7 @@ console.log('\n--- 3. Checking Initial Data Specifications ---');
 const defaultDataFile = readFileSync(resolve('src/lib/defaultData.ts'), 'utf-8');
 assert(defaultDataFile.includes('Mohamed Reda Nour Mohamed'), 'Full name specified');
 assert(defaultDataFile.includes('Mohamed Reda'), 'Display name specified');
-assert(defaultDataFile.includes('Front-End Developer'), 'Title specified');
+assert(defaultDataFile.includes('Full-Stack Developer'), 'Title specified');
 assert(defaultDataFile.includes('Zagazig, Sharqia, Egypt'), 'Location specified');
 assert(defaultDataFile.includes('01018274271'), 'Phone number 01018274271 specified');
 assert(defaultDataFile.includes('mooreda542@gmail.com'), 'Email mooreda542@gmail.com specified');

@@ -263,14 +263,14 @@ insert into public.profile (
   'main',
   'Mohamed Reda Nour Mohamed',
   'Mohamed Reda',
-  'Front-End Developer',
+  'Full-Stack Developer',
   'Zagazig, Sharqia, Egypt',
   '01018274271',
   'mooreda542@gmail.com',
   'https://github.com/mooreda542-bit',
-  'I am a motivated Front-End Developer focused on crafting clean, responsive, and interactive web interfaces using React, TypeScript, and modern styling practices. I enjoy turning designs into functional web applications and continuously refining my skills through real-world and practical development projects.',
+  'I am a motivated Full-Stack Developer focused on crafting clean, responsive, and interactive web applications using React, TypeScript, modern styling practices, and backend integration. I enjoy turning designs into functional full-stack solutions and continuously refining my skills through real-world and practical development projects.',
   '/mohamed-reda.jpg',
   'Hi, I''m Mohamed Reda',
-  'Front-End Developer building modern, responsive, and interactive web applications.'
+  'Full-Stack Developer building modern, responsive, and interactive web applications.'
 )
 on conflict (id) do nothing;

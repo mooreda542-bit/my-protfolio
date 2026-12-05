@@ -4,15 +4,15 @@ export const INITIAL_DATA: PortfolioData = {
   profile: {
     name: 'Mohamed Reda Nour Mohamed',
     displayName: 'Mohamed Reda',
-    title: 'Front-End Developer',
+    title: 'Full-Stack Developer',
     location: 'Zagazig, Sharqia, Egypt',
     phone: '01018274271',
     email: 'mooreda542@gmail.com',
     github: 'https://github.com/mooreda542-bit',
-    about: 'I am a passionate Front-End Developer dedicated to crafting high-performance, modern, and interactive web interfaces. With strong expertise in React, TypeScript, and modern styling architectures, I focus on transforming complex ideas into responsive, accessible, and aesthetically pleasing digital experiences. Continuously learning and refining my skills through real-world and innovative practical projects.',
+    about: 'I am a passionate Full-Stack Developer dedicated to crafting high-performance, modern, and interactive web applications. Focused on React, TypeScript, modern styling architectures, and backend integration, I build responsive, accessible, and scalable digital experiences. Continuously learning and refining my skills through real-world and innovative practical projects.',
     photoUrl: '/mohamed-reda.jpg',
     heroGreeting: "Hi, I'm Mohamed Reda",
-    heroDescription: 'I build modern, interactive, and responsive web experiences using React and modern web technologies.',
+    heroDescription: 'I build modern, interactive, and full-stack web experiences using React, TypeScript, and modern web technologies.',
   },
   projects: [
     {

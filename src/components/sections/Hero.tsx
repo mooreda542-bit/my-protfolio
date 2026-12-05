@@ -25,7 +25,7 @@ export const Hero: React.FC = () => {
                 <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
               </span>
               <span className="text-xs font-mono font-medium text-slate-300">
-                Available for Front-End Projects
+                Available for Full-Stack Projects
               </span>
             </div>
 

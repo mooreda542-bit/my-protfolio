@@ -46,7 +46,7 @@ export const About: React.FC = () => {
             Crafting Digital Experiences with <span className="bg-gradient-to-r from-cyber-purple to-cyber-cyan bg-clip-text text-transparent">Purpose & Code</span>
           </h2>
           <p className="text-slate-400 text-base sm:text-lg">
-            Front-End Developer focused on modern React web applications, intuitive UX, and hands-on projects.
+            Full-Stack Developer focused on modern React web applications, backend integration, intuitive UX, and hands-on projects.
           </p>
         </div>
 

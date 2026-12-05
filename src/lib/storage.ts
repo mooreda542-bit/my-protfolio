@@ -238,8 +238,18 @@ export const loadPortfolioData = async (): Promise<{ data: PortfolioData; source
     if (local) {
       const parsed = JSON.parse(local);
       const mergedProjects = mergeProjectsWithDefaults(parsed.projects || [], deletedIds);
+      const mergedProfile: Profile = {
+        ...INITIAL_DATA.profile,
+        ...(parsed.profile || {}),
+      };
+      if (mergedProfile.title === 'Front-End Developer') {
+        mergedProfile.title = INITIAL_DATA.profile.title;
+      }
+      if (mergedProfile.about?.startsWith('I am a passionate Front-End Developer')) {
+        mergedProfile.about = INITIAL_DATA.profile.about;
+      }
       const mergedData: PortfolioData = {
-        profile: { ...INITIAL_DATA.profile, ...(parsed.profile || {}) },
+        profile: mergedProfile,
         projects: mergedProjects,
         skills: parsed.skills && parsed.skills.length > 0 ? parsed.skills : INITIAL_DATA.skills,
       };

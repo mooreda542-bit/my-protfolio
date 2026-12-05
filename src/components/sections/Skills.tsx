@@ -54,7 +54,7 @@ export const Skills: React.FC = () => {
             Technical <span className="bg-gradient-to-r from-cyber-blue via-cyber-cyan to-emerald-400 bg-clip-text text-transparent">Expertise</span>
           </h2>
           <p className="text-slate-400 text-base sm:text-lg">
-            Core technologies and tools I work with to architect robust frontend applications.
+            Core technologies and tools I work with to architect robust full-stack web applications.
           </p>
 
           {/* Category Filter Tabs */}

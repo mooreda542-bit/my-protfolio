@@ -1,6 +1,6 @@
 # Mohamed Reda — 3D Interactive Portfolio
 
-> Premium, interactive 3D portfolio website for **Mohamed Reda**, Front-End Developer based in Zagazig, Sharqia, Egypt.
+> Premium, interactive 3D portfolio website for **Mohamed Reda**, Full-Stack Developer based in Zagazig, Sharqia, Egypt.
 
 ---
 
